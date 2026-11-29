@@ -81,7 +81,6 @@ for (var i = 0; i < 300; i++) {
     x: random(-1600, 3900),
     y: random(-1600, 3900),
     size: random(40, 60),
-
   });
 }
 
@@ -92,7 +91,6 @@ for (var i = 0; i < 200; i++) {
     x: random(-1600, 3900),
     y: random(-1600, 3900),
     size: random(40, 60),
-
   });
 }
 
@@ -103,7 +101,6 @@ function drawPlayer(x, y) {
   rectangle(x - s * 0.43, y, s * 0.86, s * 0.62, player.color);
   circle(x, y, s * 0.52, player.color);
   rectangle(x - s * 0.18, y, s * 0.36, s * 0.47, "#4B5838");
-
 }
 
 function drawZombie(x, y, size) {
@@ -112,7 +109,6 @@ function drawZombie(x, y, size) {
   var y = y - player.y
 circle(x + r, y + r, r* 1.25, "#20251F");
 circle(x + r, y + r, r, "#75B54A");
-
 }
 
 
@@ -190,8 +186,6 @@ function drawgrass(x, y, size) {
   var r = size / 2;
   var x = x - player.x
   var y = y - player.y
-
-  
 }
 
 function update () {

@@ -63,14 +63,6 @@ var player = {
     speed: 2   
 };
 
-var zombie = {
-    x: 0,    //spelarens X
-    y: 0,    //Spelarens Y
-    size: 30, 
-    color: "#65734A",
-    speed: 2   
-};
-
 var trees = [];
 
 //
@@ -101,7 +93,6 @@ for (var i = 0; i < totalHeight/4; i++) {
     size: random(30, 50),
   });
 }
-
 function drawPlayer(x, y) {
   var s = player.size;
 
@@ -109,6 +100,36 @@ function drawPlayer(x, y) {
   rectangle(x - s * 0.43, y, s * 0.86, s * 0.62, player.color);
   circle(x, y, s * 0.52, player.color);
   rectangle(x - s * 0.18, y, s * 0.36, s * 0.47, "#4B5838");
+}
+
+var zombies = [];
+var zombieAmount = 600
+
+for (var i = 0; i < zombieAmount; i++) {
+  var side = random(0, 4);
+  var x;
+  var y;
+
+  if (side < 1) {
+    x = random(-totalWidth, 0);
+    y = random(-totalHeight, 0);
+  } else if (side < 2) {
+    x = random(totalWidth, totalWidth * 2);
+    y = random(-totalHeight, 0);
+  } else if (side < 3) {
+    x = random(-totalWidth, 0);
+    y = random(totalHeight, totalHeight * 2);
+  } else {
+    x = random(totalWidth, totalWidth * 2);
+    y = random(totalHeight, totalHeight * 2);
+  }
+
+  zombies.push({
+    x: x,
+    y: y,
+    size: 30,
+    speed: 2
+  });
 }
 
 function drawZombie(x, y, size) {
@@ -189,7 +210,7 @@ function drawStone(x, y, size) {
   triangle(x - r * 0.34, y - r * 0.28,x - r * 0.12, y - r * 0.17,x - r * 0.25, y + r * 0.02,"#AAB0AA");
   triangle(x + r * 0.12, y + r * 0.2,x + r * 0.39, y + r * 0.1,x + r * 0.25, y + r * 0.32,"#343D3D");
 }
-
+console.log(zombies)
 function update () {
 clearScreen()
 
@@ -251,20 +272,26 @@ if (move.X !== 0 && move.Y !== 0) {
 player.x += move.X * player.speed;
 player.y += move.Y * player.speed;
 
-//Dx = Direction X mätter mussens postiiotin från mitten 
-var dx = mouse.x - center.X;  
-//DY = Direction Y Mätter mussens postion från mitten
+//Dx = Direction X mäter musens position från mitten
+var dx = mouse.x - center.X;
+//Dy = Direction Y mäter musens position från mitten
 var dy = mouse.y - center.Y;
+//angle är vinkeln som spelaren ska vridas till
 var angle;
 
+//om musen är till höger räknas vinkeln ut
 if (dx > 0) {
   angle = atan(dy / dx) * 180 / pi;
+//om musen är till vänster läggs 180 grader till
 } else if (dx < 0) {
   angle = atan(dy / dx) * 180 / pi + 180;
+//om musen är under mitten blir vinkeln 90 grader
 } else if (dy > 0) {
   angle = 90;
+//om musen är över mitten blir vinkeln -90 grader
 } else if (dy < 0) {
   angle = -90;
+//om musen är i mitten blir vinkeln 0
 } else {
   angle = 0;
 }
@@ -275,30 +302,29 @@ rotate(angle - 90);
 drawPlayer(0, 0);
 restore();
 
-if (player.x < -totalWidth / 2) {
-  player.x = -totalWidth / 2;
-}
-if (player.x > totalWidth / 2) {
-  player.x = totalWidth / 2;
-}
 
-if (player.y < -totalHeight / 2) {
-  player.y = -totalHeight / 2;
-}
-if (player.y > totalHeight / 2) {
-  player.y = totalHeight / 2;
-}
-
+//if (player.x < -totalWidth / 2) {
+//  player.x = -totalWidth / 2;
+//}
+//if (player.x > totalWidth / 2) {
+//  player.x = totalWidth / 2;
+//}
+//if (player.y < -totalHeight / 2) {
+//  player.y = -totalHeight / 2;
+//}
+//if (player.y > totalHeight / 2) {
+//  player.y = totalHeight / 2;
+//}
 
 
 //////////////////////////
 //Zombie
 //////////////////////////
 
-
-drawZombie(100, 100, 30);
-
-
+for (var i = 0; i < zombies.length; i++) {
+  var zombie = zombies[i];
+  drawZombie(zombie.x, zombie.y, zombie.size);
+}
 
 
 //////////////////////////

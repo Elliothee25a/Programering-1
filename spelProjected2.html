@@ -275,6 +275,20 @@ rotate(angle - 90);
 drawPlayer(0, 0);
 restore();
 
+if (player.x < -totalWidth / 2) {
+  player.x = -totalWidth / 2;
+}
+if (player.x > totalWidth / 2) {
+  player.x = totalWidth / 2;
+}
+
+if (player.y < -totalHeight / 2) {
+  player.y = -totalHeight / 2;
+}
+if (player.y > totalHeight / 2) {
+  player.y = totalHeight / 2;
+}
+
 
 
 //////////////////////////

@@ -20,9 +20,9 @@
 
 // --- MITT KRAV (måste finnas) ---
 // Antal spelare:1  //
-// Antal fiender/hinder: spawner fler och fler efter varenda wave tills man dör. En wave är när zombiesen kommer sen dödarman dom man väntar en kort tid för att kanske loota eller shopa sen spawnar det igen. 
+// Antal fiender/hinder: varje zombie som dör kommer dubbla sgsjälv så du dödar en zombie så spawnar två stycken nya efter det tills du dör.
 // Mål (hur vinner/klarar man spelet?): du ska överleve så länge du kan tills du dör av en zombie. det blir fler och fler zombies ska inte finnas någon gräns gör hur många som kommer
-// Förlustvillkor (hur förlorar man?): Du blir biten av en av zombiserna och tappar ett liv. man har 3 liv sen dör man
+// Förlustvillkor (hur förlorar man?): Du blir biten av en av zombiserna och man dör 
 
 // --- MIN REKOMMENDATION (bör finnas) ---
 // 1. Zombies som spawnar utanför spelarens skärm och kommer in krav
@@ -42,10 +42,10 @@
 // --- FÖRBÄTTRINGAR ATT GÖRA SEN ---
 // (Lägg till fler idéer här under hela projektet.
 //  Känner du dig klar med allt ovan? Kolla den här listan och börja på nästa.)
-// Player sprite istället för en ritad med ciklar och trianglar o annat
-// Shdows to everything
-// såga ner träd 
-// bygga saker 
+//
+//
+//
+//
 ///////////////////////////////////////////////////////////////////////////////////
 
 updatesPerSecond = 144;
@@ -63,34 +63,42 @@ var player = {
     speed: 2   
 };
 
+var zombie = {
+    x: 0,    //spelarens X
+    y: 0,    //Spelarens Y
+    size: 30, 
+    color: "#65734A",
+    speed: 2   
+};
+
 var trees = [];
 
 //
-for (var i = 0; i < 1400; i++) {
+for (var i = 0; i < totalWidth/4; i++) {
   trees.push({
-    x: random(-1600, 3900),
-    y: random(-1600, 3900),
-    size: random(50, 90),
+    x: random(totalWidth*2, -totalWidth),
+    y: random(totalHeight*2, -totalHeight),
+    size: random(40, 80),
   });
 }
 
 var bushes = [];
 
-for (var i = 0; i < 300; i++) {
+for (var i = 0; i < totalHeight/4; i++) {
   bushes.push({
-    x: random(-1600, 3900),
-    y: random(-1600, 3900),
-    size: random(40, 60),
+    x: random(totalWidth*2, -totalWidth),
+    y: random(totalHeight*2, -totalHeight),
+    size: random(30, 50),
   });
 }
 
 var rocks = [];
 
-for (var i = 0; i < 200; i++) {
+for (var i = 0; i < totalHeight/4; i++) {
   rocks.push({
-    x: random(-1600, 3900),
-    y: random(-1600, 3900),
-    size: random(40, 60),
+    x: random(totalWidth*2, -totalWidth),
+    y: random(totalHeight*2, -totalHeight),
+    size: random(30, 50),
   });
 }
 
@@ -112,7 +120,7 @@ circle(x + r, y + r, r, "#75B54A");
 }
 
 
-//function som ritar träd över mappen och populerar den så man faktist ser att man rör sig
+//function som ritar träden
 function drawTree(x, y, size) {
   var r = size / 2;
   var x = x - player.x
@@ -139,7 +147,7 @@ function drawTree(x, y, size) {
   circle(x - r * 0.27, y + r * 0.19, r * 0.16, "#4D7947");
   circle(x + r * 0.31, y + r * 0.2, r * 0.14, "#4A7542");
 }
-//buskar som spawnar
+//buskarna
 function drawBush(x, y, size) {
   var r = size / 2;
   var x = x - player.x
@@ -160,7 +168,7 @@ function drawBush(x, y, size) {
   circle(x - r * 0.32, y + r * 0.23, r * 0.13, "#2B4D2D");
 }
 
-//stenar som spawnar
+//stenarna
 function drawStone(x, y, size) {
   var r = size / 2;
   var x = x - player.x
@@ -182,12 +190,6 @@ function drawStone(x, y, size) {
   triangle(x + r * 0.12, y + r * 0.2,x + r * 0.39, y + r * 0.1,x + r * 0.25, y + r * 0.32,"#343D3D");
 }
 
-function drawgrass(x, y, size) {
-  var r = size / 2;
-  var x = x - player.x
-  var y = y - player.y
-}
-
 function update () {
 clearScreen()
 
@@ -197,12 +199,21 @@ var move = {
   Y: 0,
 }
 
+//////////////////////////
+//background
+//////////////////////////
+
 //backlayer
 rectangle(0, 0, totalWidth, totalHeight, "#4F7942",)
 
 //green background
-rectangle(0 - player.x , 0- player.y, 2600, 2600, "#228B22",)
+rectangle(0 - player.x , 0- player.y, totalWidth, totalHeight, "#228B22",)
 
+//////////////////////////
+//Bushes / stones
+//////////////////////////
+
+//sten
 for (var i = 0; i < rocks.length; i++) {
   var rock = rocks[i];
   drawStone(rock.x, rock.y, rock.size);
@@ -269,6 +280,7 @@ restore();
 //////////////////////////
 //Zombie
 //////////////////////////
+
 
 drawZombie(100, 100, 30);
 

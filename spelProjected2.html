@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kapitel 1 Lektion 1</title> 
+  <title>The Zombie pisser game</title> 
 </head>
 <body>
   <script src="http://koda.nu/simple.js">
@@ -14,7 +14,6 @@
 
 // --- SAKER JAG VILL ÖVA PÅ (utifrån tidigare feedback) ---
 // (Vad har du fått feedback om tidigare som du vill bli bättre på,
-//  eller något du aldrig hann klart med? Skriv in det här och se till
 //  att du övar på det i ditt spel under projektet.)
 // 1. arrayer.
 
@@ -60,12 +59,16 @@ var player = {
     y: 0,    //Spelarens Y
     size: 30, 
     color: "#65734A",
-    speed: 2   
+    speed: 2,
+    points: 0,  
+    kills: 0,
+    hp: 3,
+    life: updatesPerSecond,
+    secondsSurvived: 0,
 };
 
 var trees = [];
 
-//
 for (var i = 0; i < totalWidth/4; i++) {
   trees.push({
     x: random(totalWidth*2, -totalWidth),
@@ -92,6 +95,7 @@ for (var i = 0; i < totalHeight/8; i++) {
     y: random(totalHeight*2, -totalHeight),
     size: random(30, 50),
   });
+
 }
 function drawPlayer(x, y) {
   var s = player.size;
@@ -103,9 +107,14 @@ function drawPlayer(x, y) {
 }
 
 var zombies = [];
-var zombieAmount = 2
+var zombieAmount = 2;
 
 for (var i = 0; i < zombieAmount; i++) {
+  spawnZombie();
+}
+
+function spawnZombie() {
+  //skapar en zombie utanför skärmen
   var side = random(0, 4);
   var x;
   var y;
@@ -127,16 +136,14 @@ for (var i = 0; i < zombieAmount; i++) {
   zombies.push({
     x: x,
     y: y,
-    size: random(25,40),
-    speed: random(1,3)
+    size: random(25, 40),
+    speed: random(1, 3),
+    hp: 50
   });
 }
 
 //skot
-
 var bullets = [];
-var gunCooldown = 0;
-
 
 function drawZombie(x, y, size) {
   var r = size / 2;
@@ -152,47 +159,29 @@ function drawTree(x, y, size) {
   var r = size / 2;
   var x = x - player.x
   var y = y - player.y
-  circle(x + r * 0.08, y + r * 0.2, r * 1.02, "#283827");
-  circle(x - r * 0.48, y + r * 0.06, r * 0.55, "#283827");
-  circle(x + r * 0.48, y + r * 0.04, r * 0.57, "#283827");
-  circle(x, y, r * 0.88, "#315638");
-  circle(x - r * 0.48, y - r * 0.04, r * 0.48, "#3A653D");
-  circle(x + r * 0.48, y - r * 0.08, r * 0.5, "#355F39");
-  circle(x - r * 0.2, y - r * 0.36, r * 0.52, "#477748");
-  circle(x + r * 0.24, y - r * 0.34, r * 0.53, "#3F7042");
-  circle(x - r * 0.2, y + r * 0.3, r * 0.5, "#315B36");
-  circle(x + r * 0.27, y + r * 0.27, r * 0.48, "#38643A");
-  line(x, y, x - r * 0.48, y - r * 0.36, r * 0.09, "#294B31");
-  line(x, y, x + r * 0.49, y - r * 0.31, r * 0.09, "#294B31");
-  line(x, y, x - r * 0.42, y + r * 0.37, r * 0.09, "#294B31");
-  line(x, y, x + r * 0.43, y + r * 0.36, r * 0.09, "#294B31");
-  circle(x, y, r * 0.18, "#765336");
-  circle(x, y, r * 0.1, "#997044");
-  circle(x - r * 0.47, y - r * 0.17, r * 0.19, "#679052");
-  circle(x - r * 0.12, y - r * 0.48, r * 0.18, "#72995A");
-  circle(x + r * 0.34, y - r * 0.3, r * 0.17, "#62894D");
-  circle(x - r * 0.27, y + r * 0.19, r * 0.16, "#4D7947");
-  circle(x + r * 0.31, y + r * 0.2, r * 0.14, "#4A7542");
+circle(x + r * 0.08, y + r * 0.2, r * 1.02, "#283827"); circle(x - r * 0.48, y + r * 0.06, r * 0.55, "#283827"); 
+circle(x + r * 0.48, y + r * 0.04, r * 0.57, "#283827"); circle(x, y, r * 0.88, "#315638"); 
+circle(x - r * 0.48, y - r * 0.04, r * 0.48, "#3A653D"); circle(x + r * 0.48, y - r * 0.08, r * 0.5, "#355F39"); 
+circle(x - r * 0.2, y - r * 0.36, r * 0.52, "#477748"); circle(x + r * 0.24, y - r * 0.34, r * 0.53, "#3F7042"); 
+circle(x - r * 0.2, y + r * 0.3, r * 0.5, "#315B36"); circle(x + r * 0.27, y + r * 0.27, r * 0.48, "#38643A"); 
+line(x, y, x - r * 0.48, y - r * 0.36, r * 0.09, "#294B31"); line(x, y, x + r * 0.49, y - r * 0.31, r * 0.09, "#294B31"); 
+line(x, y, x - r * 0.42, y + r * 0.37, r * 0.09, "#294B31"); line(x, y, x + r * 0.43, y + r * 0.36, r * 0.09, "#294B31"); 
+circle(x, y, r * 0.18, "#765336"); circle(x, y, r * 0.1, "#997044"); circle(x - r * 0.47, y - r * 0.17, r * 0.19, "#679052"); 
+circle(x - r * 0.12, y - r * 0.48, r * 0.18, "#72995A"); circle(x + r * 0.34, y - r * 0.3, r * 0.17, "#62894D"); 
+circle(x - r * 0.27, y + r * 0.19, r * 0.16, "#4D7947"); circle(x + r * 0.31, y + r * 0.2, r * 0.14, "#4A7542");
 }
 //buskarna
 function drawBush(x, y, size) {
   var r = size / 2;
   var x = x - player.x
   var y = y - player.y
-  circle(x + r * 0.08, y + r * 0.22, r * 1.02, "#293927");
-  circle(x - r * 0.48, y + r * 0.08, r * 0.56, "#293927");
-  circle(x + r * 0.48, y + r * 0.08, r * 0.58, "#293927");
-  circle(x - r * 0.48, y, r * 0.48, "#365C32");
-  circle(x + r * 0.48, y, r * 0.5, "#3A6335");
-  circle(x - r * 0.18, y - r * 0.32, r * 0.53, "#477542");
-  circle(x + r * 0.24, y - r * 0.3, r * 0.55, "#416D3B");
-  circle(x, y + r * 0.2, r * 0.6, "#31562F");
-  circle(x, y - r * 0.02, r * 0.51, "#4B7B43");
-  circle(x - r * 0.48, y - r * 0.08, r * 0.2, "#628B4D");
-  circle(x - r * 0.08, y - r * 0.43, r * 0.19, "#719456");
-  circle(x + r * 0.42, y - r * 0.26, r * 0.2, "#648B4D");
-  circle(x + r * 0.18, y + r * 0.32, r * 0.16, "#294B2D");
-  circle(x - r * 0.32, y + r * 0.23, r * 0.13, "#2B4D2D");
+  circle(x + r * 0.08, y + r * 0.22, r * 1.02, "#293927"); circle(x - r * 0.48, y + r * 0.08, r * 0.56, "#293927"); 
+  circle(x + r * 0.48, y + r * 0.08, r * 0.58, "#293927"); circle(x - r * 0.48, y, r * 0.48, "#365C32"); 
+  circle(x + r * 0.48, y, r * 0.5, "#3A6335"); circle(x - r * 0.18, y - r * 0.32, r * 0.53, "#477542"); 
+  circle(x + r * 0.24, y - r * 0.3, r * 0.55, "#416D3B"); circle(x, y + r * 0.2, r * 0.6, "#31562F"); 
+  circle(x, y - r * 0.02, r * 0.51, "#4B7B43"); circle(x - r * 0.48, y - r * 0.08, r * 0.2, "#628B4D"); 
+  circle(x - r * 0.08, y - r * 0.43, r * 0.19, "#719456"); circle(x + r * 0.42, y - r * 0.26, r * 0.2, "#648B4D"); 
+  circle(x + r * 0.18, y + r * 0.32, r * 0.16, "#294B2D"); circle(x - r * 0.32, y + r * 0.23, r * 0.13, "#2B4D2D");
 }
 
 //stenarna
@@ -200,31 +189,25 @@ function drawStone(x, y, size) {
   var r = size / 2;
   var x = x - player.x
   var y = y - player.y
-  circle(x + r * 0.08, y + r * 0.22, r * 0.82, "#354037");
-  triangle(x - r * 0.7, y - r * 0.08,x - r * 0.18, y - r * 0.68,x + r * 0.03, y + r * 0.05,"#3D4545");
-  triangle(x - r * 0.18, y - r * 0.68,x + r * 0.48, y - r * 0.46,x + r * 0.03, y + r * 0.05,"#3D4545");
-  triangle(x + r * 0.48, y - r * 0.46,x + r * 0.68, y + r * 0.08,x + r * 0.03, y + r * 0.05,"#3D4545");
-  triangle(x + r * 0.68, y + r * 0.08,x + r * 0.28, y + r * 0.55,x + r * 0.03, y + r * 0.05,"#3D4545");
-  triangle(x + r * 0.28, y + r * 0.55,x - r * 0.52, y + r * 0.38,x + r * 0.03, y + r * 0.05,"#3D4545");
-  triangle(x - r * 0.52, y + r * 0.38,x - r * 0.7, y - r * 0.08,x + r * 0.03, y + r * 0.05,"#3D4545");
-  triangle(x - r * 0.7, y - r * 0.08,x - r * 0.18, y - r * 0.68,x - r * 0.1, y + r * 0.02,"#929995");
-  triangle(x - r * 0.18, y - r * 0.68,x + r * 0.48, y - r * 0.46,x - r * 0.1, y + r * 0.02,"#737C7B");
-  triangle(x + r * 0.48, y - r * 0.46,x + r * 0.68, y + r * 0.08,x + r * 0.03, y + r * 0.05,"#596261");
-  triangle(x + r * 0.68, y + r * 0.08,x + r * 0.28, y + r * 0.55,x + r * 0.03, y + r * 0.05,"#4B5453");
-  triangle(x + r * 0.28, y + r * 0.55,x - r * 0.52, y + r * 0.38,x + r * 0.03, y + r * 0.05,"#66706E");
-  triangle(x - r * 0.52, y + r * 0.38,x - r * 0.7, y - r * 0.08,x + r * 0.03, y + r * 0.05,"#7E8784");
-  triangle(x - r * 0.34, y - r * 0.28,x - r * 0.12, y - r * 0.17,x - r * 0.25, y + r * 0.02,"#AAB0AA");
+  circle(x + r * 0.08, y + r * 0.22, r * 0.82, "#354037"); 
+  triangle(x - r * 0.7, y - r * 0.08,x - r * 0.18, y - r * 0.68,x + r * 0.03, y + r * 0.05,"#3D4545"); 
+  triangle(x - r * 0.18, y - r * 0.68,x + r * 0.48, y - r * 0.46,x + r * 0.03, y + r * 0.05,"#3D4545"); 
+  triangle(x + r * 0.48, y - r * 0.46,x + r * 0.68, y + r * 0.08,x + r * 0.03, y + r * 0.05,"#3D4545"); 
+  triangle(x + r * 0.68, y + r * 0.08,x + r * 0.28, y + r * 0.55,x + r * 0.03, y + r * 0.05,"#3D4545"); 
+  triangle(x + r * 0.28, y + r * 0.55,x - r * 0.52, y + r * 0.38,x + r * 0.03, y + r * 0.05,"#3D4545"); 
+  triangle(x - r * 0.52, y + r * 0.38,x - r * 0.7, y - r * 0.08,x + r * 0.03, y + r * 0.05,"#3D4545"); 
+  triangle(x - r * 0.7, y - r * 0.08,x - r * 0.18, y - r * 0.68,x - r * 0.1, y + r * 0.02,"#929995"); 
+  triangle(x - r * 0.18, y - r * 0.68,x + r * 0.48, y - r * 0.46,x - r * 0.1, y + r * 0.02,"#737C7B"); 
+  triangle(x + r * 0.48, y - r * 0.46,x + r * 0.68, y + r * 0.08,x + r * 0.03, y + r * 0.05,"#596261"); 
+  triangle(x + r * 0.68, y + r * 0.08,x + r * 0.28, y + r * 0.55,x + r * 0.03, y + r * 0.05,"#4B5453"); 
+  triangle(x + r * 0.28, y + r * 0.55,x - r * 0.52, y + r * 0.38,x + r * 0.03, y + r * 0.05,"#66706E"); 
+  triangle(x - r * 0.52, y + r * 0.38,x - r * 0.7, y - r * 0.08,x + r * 0.03, y + r * 0.05,"#7E8784"); 
+  triangle(x - r * 0.34, y - r * 0.28,x - r * 0.12, y - r * 0.17,x - r * 0.25, y + r * 0.02,"#AAB0AA"); 
   triangle(x + r * 0.12, y + r * 0.2,x + r * 0.39, y + r * 0.1,x + r * 0.25, y + r * 0.32,"#343D3D");
 }
 console.log(zombies)
 function update () {
 clearScreen()
-
-//väntar lite innan pistolen kan skjuta igen
-if (gunCooldown > 0) {
-  gunCooldown -= 1;
-}
-
 
 //varieblen för att förflytta sig
 var move = {
@@ -328,6 +311,13 @@ if (player.y > totalHeight / 2) {
   player.y = totalHeight / 2;
 }
 
+// mätter antalet sekunder som spelaren har levigt i 
+player.life -= 1;
+
+if (player.life <= 0) {
+player.secondsSurvived += 1
+player.life = updatesPerSecond
+}
 
 //////////////////////////
 //Zombie
@@ -384,7 +374,7 @@ for (var i = 0; i < zombies.length; i++) {
 //piss slider
 
 var piss = {
-styrka: 1,
+styrka: 3,
 Cooldown: 12,
 
 }
@@ -401,7 +391,7 @@ if (bulletDistance > 0) {
   bulletMoveY = dy / bulletDistance;
 }
 //skjuter när man håller in vänster musknapp
-if (mouse.left && gunCooldown <= 0 && bulletDistance > 0) {
+if (mouse.left) {
   bullets.push({
     x: center.X + player.x + bulletMoveX * random(19,21),
     y: center.Y + player.y + bulletMoveY * random(19,21),
@@ -409,11 +399,10 @@ if (mouse.left && gunCooldown <= 0 && bulletDistance > 0) {
     moveY: bulletMoveY,
     speed: piss.styrka,
     size: 4,
-    life: updatesPerSecond
+    life: updatesPerSecond,
+    damage: 1
   });
 }
-
-
 
 for (var i = bullets.length - 1; i >= 0; i--) {
   var bullet = bullets[i];
@@ -421,25 +410,57 @@ for (var i = bullets.length - 1; i >= 0; i--) {
   //minskar kulans tid
   bullet.life -= 1;
 
-  //tar bort kulan efter fem sekunder
+  //tar bort kulan efter en sekund
   if (bullet.life <= 0) {
     bullets.splice(i, 1);
   } else {
+
     //flyttar kulan
     bullet.x += bullet.moveX * bullet.speed;
     bullet.y += bullet.moveY * bullet.speed;
 
-    //kollar kulans position på skärmen
-    var bulletScreenX = bullet.x - player.x;
-    var bulletScreenY = bullet.y - player.y;
+    var hitZombie = false;
 
-    //ritar kulan
-    circle(bulletScreenX, bulletScreenY, bullet.size, "yellow");
+    for (var j = zombies.length - 1; j >= 0; j--) {
+      var zombie = zombies[j];
+
+      if (
+        bullet.x > zombie.x - bullet.size &&
+        bullet.x < zombie.x + zombie.size + bullet.size &&
+        bullet.y > zombie.y - bullet.size &&
+        bullet.y < zombie.y + zombie.size + bullet.size
+      ) {
+        zombie.hp -= bullet.damage;
+        bullets.splice(i, 1);
+        hitZombie = true;
+
+        if (zombie.hp <= 0) {
+          zombies.splice(j, 1);
+
+          spawnZombie();
+          player.points += random(1,10)
+          player.kills ++
+          var coinflip = random(1,2)
+          if (coinflip == 1) {
+          spawnZombie();
+          zombieAmount++ 
+          console.log(coinflip) }
+          else 
+          console.log(coinflip)
+        }
+
+        break;
+      }
+    }
+
+    if (!hitZombie) {
+      var bulletScreenX = bullet.x - player.x;
+      var bulletScreenY = bullet.y - player.y;
+      circle(bulletScreenX, bulletScreenY, bullet.size, "yellow");
+    }
+
   }
 }
-
-
-
 
 //////////////////////////
 //träd
@@ -450,10 +471,19 @@ for (var i = 0; i < trees.length; i++) {
   var tree = trees[i];
   drawTree(tree.x, tree.y, tree.size);
 }
-//piss slider
-rectangle(totalWidth/1.3,totalHeight/1.1,totalWidth/4.5,totalHeight/15, "black")
-rectangle(totalWidth/1.3 +5,totalHeight/1.1 +5,totalWidth/4.5 -10,totalHeight/15 -10, "white")
-rectangle(totalWidth/1.3 +5,totalHeight/1.1 +5,totalWidth/4.5 -10,totalHeight/15 -10, "yellow")
+
+if (keyboard.f)
+player.hp = 0
+
+if (player.hp <= 0) {
+text(totalWidth/20,totalHeight/1.75, totalWidth/8, "GAME OVER", "RED")
+text(totalWidth/4.5,totalHeight/1.50, totalWidth/32, "you killed: " + player.kills + " zombies", "black")
+text(totalWidth/4.5,totalHeight/1.38, totalWidth/32, "you survived: " + player.secondsSurvived + " seconds", "black")
+stopUpdate()
+}
+
+
+text(totalWidth/2.4,50, 50, "zombies " + zombieAmount ,"black")
 //Text för testeing 
 
 text(20,30, 20, "Position:" + Math.floor(player.x) + "," + Math.floor(player.y), "black")
@@ -461,9 +491,10 @@ text(20,60, 20, "Direction X: " + dx, "black")
 text(20,90, 20, "Direction y: " + dy, "black")
 text(20,120, 20, "Width: " + totalWidth + "," + "Height: " + totalHeight, "black")
 text(20,150, 20, "speed: " + player.speed, "black")
-text(20,180, 20, "piss: " + piss.styrka, "black")
+text(20,180, 20, "points " + player.points, "black")
+text(20,210, 20, "kills " + player.kills, "black")
 
-//text(totalWidth/20,totalHeight/1.75, totalWidth/8, "GAME OVER", "RED")
+
 
 }
   </script>

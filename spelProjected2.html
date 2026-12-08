@@ -15,19 +15,18 @@
 // --- SAKER JAG VILL ÖVA PÅ (utifrån tidigare feedback) ---
 // (Vad har du fått feedback om tidigare som du vill bli bättre på,
 //  att du övar på det i ditt spel under projektet.)
-// 1. arrayer.
+// 1. arrayer. x
 
 // --- MITT KRAV (måste finnas) ---
-// Antal spelare:1  //
-// Antal fiender/hinder: varje zombie som dör kommer dubbla sgsjälv så du dödar en zombie så spawnar två stycken nya efter det tills du dör.
-// Mål (hur vinner/klarar man spelet?): du ska överleve så länge du kan tills du dör av en zombie. det blir fler och fler zombies ska inte finnas någon gräns gör hur många som kommer
-// Förlustvillkor (hur förlorar man?): Du blir biten av en av zombiserna och man dör 
+// Antal spelare:1  x
+// Antal fiender/hinder: varje zombie som dör kommer dubbla sgsjälv så du dödar en zombie så spawnar två stycken nya efter det tills du dör. x
+// Mål (hur vinner/klarar man spelet?): du ska överleve så länge du kan tills du dör av en zombie. det blir fler och fler zombies ska inte finnas någon gräns gör hur många som kommer x
+// Förlustvillkor (hur förlorar man?): Du blir biten av en av zombiserna och man dör. man har 3 liv på sig innan man dör x
 
 // --- MIN REKOMMENDATION (bör finnas) ---
-// 1. Zombies som spawnar utanför spelarens skärm och kommer in krav
-// 3. Spelaren ska spawna med en pistol som har infinite ammo men tar lite skada. eftersom att om du inte har ett vapen kan du inte döda zombies
+// 1. Zombies som spawnar utanför spelarens skärm och kommer in krav x
+// 3. 
 // 4. zombies get spelaren poäng och pengar efter det har dött. varje zombie ger random ammo 0-10 och man får 1 påäng till 10 beroände på vilken typ av zombie man dödar och pengr varriear också på zombie typen
-// 5. olika waves där zombies spawnar. en wave är perioden när zombies spawnar som kommer öka varenda gång tills spelaren inte kan döda dom längre eller spelaren tappar sitt sista liv.
 // 6. olika typer av zombies med mer hp och mindre hp. 
 
 // --- MIN UTMANING (kan finnas, om tid finns) ---
@@ -63,7 +62,8 @@ var player = {
     points: 0,  
     kills: 0,
     hp: 3,
-    life: updatesPerSecond,
+    cooldown: 0,
+    life: updatesPerSecond * 3,
     secondsSurvived: 0,
 };
 
@@ -112,7 +112,7 @@ var zombieAmount = 2;
 for (var i = 0; i < zombieAmount; i++) {
   spawnZombie();
 }
-
+//function så att zombin kan spawna utanför skärmen vid hörnen
 function spawnZombie() {
   //skapar en zombie utanför skärmen
   var side = random(0, 4);
@@ -205,7 +205,6 @@ function drawStone(x, y, size) {
   triangle(x - r * 0.34, y - r * 0.28,x - r * 0.12, y - r * 0.17,x - r * 0.25, y + r * 0.02,"#AAB0AA"); 
   triangle(x + r * 0.12, y + r * 0.2,x + r * 0.39, y + r * 0.1,x + r * 0.25, y + r * 0.32,"#343D3D");
 }
-console.log(zombies)
 function update () {
 clearScreen()
 
@@ -319,6 +318,11 @@ player.secondsSurvived += 1
 player.life = updatesPerSecond
 }
 
+if (player.cooldown > 0) {
+  player.cooldown -= 1;
+}
+
+
 //////////////////////////
 //Zombie
 //////////////////////////
@@ -362,6 +366,14 @@ for (var i = 0; i < zombies.length; i++) {
   //sparar zombiens nya position
   zombie.x = newX;
   zombie.y = newY;
+
+  //kollar om zombien rör spelaren
+  if (
+    distance(
+      center.X + player.x, center.Y + player.y, zombie.x + zombie.size / 2, zombie.y + zombie.size / 2 ) < player.size / 2 + zombie.size / 2 && player.cooldown <= 0) {
+    player.hp -= 1;
+    player.cooldown = updatesPerSecond * 3;
+  }
 
   //till sist ritar zombin 
   drawZombie(zombie.x, zombie.y, zombie.size);
@@ -472,7 +484,7 @@ for (var i = 0; i < trees.length; i++) {
   drawTree(tree.x, tree.y, tree.size);
 }
 
-if (keyboard.f)
+if (keyboard.esc)
 player.hp = 0
 
 if (player.hp <= 0) {
@@ -482,19 +494,23 @@ text(totalWidth/4.5,totalHeight/1.38, totalWidth/32, "you survived: " + player.s
 stopUpdate()
 }
 
-
 text(totalWidth/2.4,50, 50, "zombies " + zombieAmount ,"black")
+text(20,30, 20, "WASD för att röra sig", "black")
+text(20,60, 20, "Vänster musklick för att kissa", "black")
+text(20,90, 20, "Player HP: " + player.hp, "black")
+text(20,120, 20, "Points " + player.points, "black")
+text(20,150, 20, "Kills " + player.kills, "black")
+text(20,180, 20, "playercooldown  " + player.cooldown, "black")
 //Text för testeing 
 
-text(20,30, 20, "Position:" + Math.floor(player.x) + "," + Math.floor(player.y), "black")
-text(20,60, 20, "Direction X: " + dx, "black")
-text(20,90, 20, "Direction y: " + dy, "black")
-text(20,120, 20, "Width: " + totalWidth + "," + "Height: " + totalHeight, "black")
-text(20,150, 20, "speed: " + player.speed, "black")
-text(20,180, 20, "points " + player.points, "black")
-text(20,210, 20, "kills " + player.kills, "black")
 
 
+
+//text(20,30, 20, "Position:" + Math.floor(player.x) + "," + Math.floor(player.y), "black")
+//text(20,60, 20, "Direction X: " + dx, "black")
+//text(20,90, 20, "Direction y: " + dy, "black")
+//text(20,120, 20, "Width: " + totalWidth + "," + "Height: " + totalHeight, "black")
+//text(20,150, 20, "speed: " + player.speed, "black")
 
 }
   </script>

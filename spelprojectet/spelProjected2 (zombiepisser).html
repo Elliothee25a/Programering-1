@@ -46,12 +46,27 @@
 //
 ///////////////////////////////////////////////////////////////////////////////////
 
+//sistalektionen
+// lägg till en röd power up som gör att kisset blir rött och tar med damage
+
+//psudocoden tog jag bort och gjotde till riktig kod.
+
+// En kort skriftlig självvärdering: vad fungerade bra, vad var svårt, vad skulle du göra annorlunda om du började om?
+// jag tyckte att det fungerade bra att programera. jag hade ett mål och jag nådde det så bra jag kunde på den tiden jag kunde. jag fick andra ideer under tiden och ändrade min planering litte.
+// Det som jag tyckte var svårt var när jag fick en bug eller något jag inte visste hur jag skulle lösa det. 
+// om jag skulle göra om något skulle jag inte gjort om nåt jag gilla r hur mitt spel blev i slutet. kanske ändrat hur världen skapas så att man har en större rörlig yta.
 updatesPerSecond = 144;
 
 //mätter ut mitten av skärmen
 var center = {
 X: totalWidth / 2,
 Y: totalHeight / 2, }
+
+var obama = {
+x: totalWidth,
+y: totalHeight,
+wait: 10,
+}
 
 var player = {
     x: 0,    //spelarens X
@@ -116,8 +131,12 @@ for (var i = 0; i < zombieAmount; i++) {
 function spawnZombie() {
   //skapar en zombie utanför skärmen
   var side = random(0, 4);
+  var zombieType = random(1,6)
   var x;
   var y;
+  var size;
+  var speed; 
+  var hp;
 
   if (side < 1) {
     x = random(-totalWidth, 0);
@@ -133,24 +152,44 @@ function spawnZombie() {
     y = random(totalHeight, totalHeight * 2);
   }
 
+  if (zombieType <= 4) {
+    size = random(30, 30);
+    speed = random(2, 3);
+    hp = 50;
+    color = "#75B54A";
+  } else if (zombieType <= 6) {
+    size = random(31, 30);
+    speed = random(3, 4);
+    hp = 20;
+    color = "yellow";
+  } else if (zombieType <= 7 ) {
+    size = random(40, 50);
+    speed = random(1, 2);
+    hp = 100;
+    color = "gray";
+  }
+
   zombies.push({
     x: x,
     y: y,
-    size: random(25, 40),
-    speed: random(1, 3),
-    hp: 50
+    size: size,
+    speed: speed,
+    hp: hp,
+    zombieType: zombieType,
+    color: color,
   });
 }
 
 //skot
 var bullets = [];
 
-function drawZombie(x, y, size) {
+function drawZombie(x, y, size, color, hp, zombieType) {
   var r = size / 2;
   var x = x - player.x
   var y = y - player.y
 circle(x + r, y + r, r* 1.25, "#20251F");
-circle(x + r, y + r, r, "#75B54A");
+circle(x + r, y + r, r, color);
+text(x,y-10,20,zombieType, "black")
 }
 
 
@@ -373,7 +412,7 @@ for (var i = 0; i < zombies.length; i++) {
   }
 
   //till sist ritar zombin 
-  drawZombie(zombie.x, zombie.y, zombie.size);
+  drawZombie(zombie.x, zombie.y, zombie.size, zombie.color, zombie.zombieType, zombie.hp );
 }
 
 //////////////////////////
@@ -455,7 +494,6 @@ for (var i = bullets.length - 1; i >= 0; i--) {
           else 
           console.log(coinflip)
         }
-
         break;
       }
     }
@@ -465,7 +503,6 @@ for (var i = bullets.length - 1; i >= 0; i--) {
       var bulletScreenY = bullet.y - player.y;
       circle(bulletScreenX, bulletScreenY, bullet.size, "yellow");
     }
-
   }
 }
 
@@ -482,16 +519,9 @@ for (var i = 0; i < trees.length; i++) {
 //Text och UI
 //////////////////////////
 
+//tempurar knapo
 if (keyboard.o)
 player.hp = 0
-
-if (player.hp <= 0) {
-text(totalWidth/20,totalHeight/1.75, totalWidth/8, "GAME OVER", "RED")
-text(totalWidth/4.5,totalHeight/1.50, totalWidth/32, "You killed: " + player.kills + " zombies", "black")
-text(totalWidth/4.5,totalHeight/1.32, totalWidth/32, "You got: " + player.points + " points", "black")
-text(totalWidth/4.5,totalHeight/1.17, totalWidth/32, "You survived: " + player.secondsSurvived + " seconds", "black")
-stopUpdate()
-}
 
 text(totalWidth/2.4,50, 50, "zombies " + zombieAmount ,"black")
 
@@ -512,7 +542,24 @@ rectangle(totalWidth/100+5 ,totalHeight/1.1+5, totalWidth/10, totalHeight/14-10,
 rectangle(totalWidth/100+5 ,totalHeight/1.1+5, totalWidth/20, totalHeight/14-10,"red")
 } else {}
 
+picture(obama.x,obama.y, "obama.jpg", totalWidth,totalHeight)
 
+if (player.hp <= 0) { 
+obama.x = 0
+obama.y = 0
+rectangle(totalWidth/4.6,totalHeight/1.7, totalWidth/1.6,totalHeight/3, "white")
+rectangle(totalWidth/12,totalHeight/7, totalWidth/1.1,totalHeight/8, "white")
+text(totalWidth/20,totalHeight/1.75, totalWidth/8 , "GAME OVER", "RED")
+text(totalWidth/4.5,totalHeight/1.50, totalWidth/32, "You killed: " + player.kills + " zombies", "black")
+text(totalWidth/4.5,totalHeight/1.32, totalWidth/32, "You got: " + player.points + " points", "black")
+text(totalWidth/4.5,totalHeight/1.17, totalWidth/32, "You survived: " + player.secondsSurvived + " seconds", "black")
+text(totalWidth/10,totalHeight/5, totalWidth/50, "Tips om du vill ha det litte lättare sänk din zoom nivå för störe spel yta", "black")
+obama.wait -= 1 
+}
+
+if (player.hp <= 0 && obama.wait == 0) {
+stopUpdate()
+}
 
 }
 

@@ -323,6 +323,7 @@ if (player.cooldown > 0) {
 }
 
 
+
 //////////////////////////
 //Zombie
 //////////////////////////
@@ -484,35 +485,44 @@ for (var i = 0; i < trees.length; i++) {
   drawTree(tree.x, tree.y, tree.size);
 }
 
-if (keyboard.esc)
+//////////////////////////
+//Text och UI
+//////////////////////////
+
+if (keyboard.o)
 player.hp = 0
 
 if (player.hp <= 0) {
 text(totalWidth/20,totalHeight/1.75, totalWidth/8, "GAME OVER", "RED")
-text(totalWidth/4.5,totalHeight/1.50, totalWidth/32, "you killed: " + player.kills + " zombies", "black")
-text(totalWidth/4.5,totalHeight/1.38, totalWidth/32, "you survived: " + player.secondsSurvived + " seconds", "black")
+text(totalWidth/4.5,totalHeight/1.50, totalWidth/32, "You killed: " + player.kills + " zombies", "black")
+text(totalWidth/4.5,totalHeight/1.32, totalWidth/32, "You got: " + player.points + " points", "black")
+text(totalWidth/4.5,totalHeight/1.17, totalWidth/32, "You survived: " + player.secondsSurvived + " seconds", "black")
 stopUpdate()
 }
 
 text(totalWidth/2.4,50, 50, "zombies " + zombieAmount ,"black")
-text(20,30, 20, "WASD för att röra sig", "black")
-text(20,60, 20, "Vänster musklick för att kissa", "black")
-text(20,90, 20, "Player HP: " + player.hp, "black")
-text(20,120, 20, "Points " + player.points, "black")
-text(20,150, 20, "Kills " + player.kills, "black")
-text(20,180, 20, "playercooldown  " + player.cooldown, "black")
-//Text för testeing 
+
+text(totalWidth/100,totalHeight/40, totalWidth/100, "WASD för att röra sig | Shift för att springa", "black")
+text(totalWidth/100,totalHeight/20, totalWidth/100, "Vänster musklick för att kissa", "black")
+text(totalWidth/100,totalHeight/13.5, totalWidth/100, "Points " + player.points, "black")
+text(totalWidth/100,totalHeight/10, totalWidth/100, "Kills " + player.kills, "black")
+
+text(totalWidth/100,totalHeight/1.15, totalWidth/80, "Player HP: " + player.hp, "black")
+text(totalWidth/100,totalHeight/1.11, totalWidth/80, "Damage cooldown  " + player.cooldown, "black")
+rectangle(totalWidth/100,totalHeight/1.1,totalWidth/6,totalHeight/14,"black")
+
+if (player.hp == 3 ) {
+rectangle(totalWidth/100+5 ,totalHeight/1.1+5, totalWidth/6-10, totalHeight/14-10,"green")
+}else if (player.hp == 2) {
+rectangle(totalWidth/100+5 ,totalHeight/1.1+5, totalWidth/10, totalHeight/14-10,"yellow")
+} else if (player.hp == 1) {
+rectangle(totalWidth/100+5 ,totalHeight/1.1+5, totalWidth/20, totalHeight/14-10,"red")
+} else {}
 
 
-
-
-//text(20,30, 20, "Position:" + Math.floor(player.x) + "," + Math.floor(player.y), "black")
-//text(20,60, 20, "Direction X: " + dx, "black")
-//text(20,90, 20, "Direction y: " + dy, "black")
-//text(20,120, 20, "Width: " + totalWidth + "," + "Height: " + totalHeight, "black")
-//text(20,150, 20, "speed: " + player.speed, "black")
 
 }
+
   </script>
 </body>
 </html>

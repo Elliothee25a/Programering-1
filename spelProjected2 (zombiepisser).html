@@ -322,8 +322,6 @@ if (player.cooldown > 0) {
   player.cooldown -= 1;
 }
 
-
-
 //////////////////////////
 //Zombie
 //////////////////////////
@@ -369,9 +367,7 @@ for (var i = 0; i < zombies.length; i++) {
   zombie.y = newY;
 
   //kollar om zombien rör spelaren
-  if (
-    distance(
-      center.X + player.x, center.Y + player.y, zombie.x + zombie.size / 2, zombie.y + zombie.size / 2 ) < player.size / 2 + zombie.size / 2 && player.cooldown <= 0) {
+  if (distance(center.X + player.x, center.Y + player.y, zombie.x + zombie.size / 2, zombie.y + zombie.size / 2 ) < player.size / 2 + zombie.size / 2 && player.cooldown <= 0) {
     player.hp -= 1;
     player.cooldown = updatesPerSecond * 3;
   }
@@ -389,9 +385,7 @@ for (var i = 0; i < zombies.length; i++) {
 var piss = {
 styrka: 3,
 Cooldown: 12,
-
 }
-
 
 //räknar avståndet från spelaren till musen
 var bulletDistance = distance(center.X, center.Y, mouse.x, mouse.y);
@@ -484,8 +478,7 @@ for (var i = 0; i < trees.length; i++) {
   var tree = trees[i];
   drawTree(tree.x, tree.y, tree.size);
 }
-
-//////////////////////////
+//////////////////////////d
 //Text och UI
 //////////////////////////
 
